@@ -1,7 +1,7 @@
 # Three.js reconstruction from a photo
 
 Each prompt photo gets Three.js drafts through the competition witness. Their renders are compared with the photo,
-full rewrites follow an ordered list of parts, and one module comes back within the per-prompt limits.
+long thin objects keep the slant it shows, and rewrites follow a photo-matching checklist within the budget.
 
 Entry point: `main.py` -> `async generate(image, seed, witness) -> str | None`. The plan is in `miner404/versions.py`.
 

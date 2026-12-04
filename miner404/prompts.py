@@ -77,6 +77,16 @@ GENERATE_CHAIN = "\n\n".join([
     _GUIDANCE_CHAIN,
 ])
 
+# System text for a photo that shows a long thin object slanting across it (chosen by photo.slanted_long_object, no calls).
+_SLANT_ANCHOR = "- Scale only uniformly:"
+_SLANT = ("- A long thin object that itself runs diagonally across the photo (a utensil, tool, rod, tube or handheld device)\n"
+          "  keeps the slant the photo shows. Build it along X as above, then turn the whole object about the Z axis by the\n"
+          "  angle its long axis makes with the horizontal in the photo, so the end that is higher in the photo is higher in\n"
+          "  the model too, on the same side. Do not slant an object the photo shows level or upright.\n")
+assert GENERATE_CHAIN.count(_SLANT_ANCHOR) == 1
+GENERATE_CHAIN_SLANT = GENERATE_CHAIN.replace(_SLANT_ANCHOR, _SLANT + _SLANT_ANCHOR, 1)
+assert GENERATE_CHAIN_SLANT != GENERATE_CHAIN
+
 TARGET_PROPORTIONS = (TARGET + " Start from the proportions: estimate the width, height and depth of every major part "
                       "relative to the whole object, write them as named constants, and derive every part from them.")
 TARGET_INVENTORY = (TARGET + " Start with a short comment listing every visible part with its count, color and material, "
@@ -107,6 +117,17 @@ code), then exactly one ```javascript fenced code block with the complete improv
 
 Current module:
 {source}"""
+
+PLAYBOOK = (
+    "\n\nHow this judge scores, measured on renders like these. Use it to choose what to fix now:\n"
+    "- Biggest gain: put each key part where the photo has it and at the photo's angle. A part shifted by 3% of the "
+    "object's size or tilted 10 degrees is already a clear loss, so move and turn parts boldly until they line up with "
+    "the photo.\n"
+    "- Next: give a key part its photo size when it is plainly off. 15% is visible, and too big is worse than too small.\n"
+    "- Losses to avoid: a part the photo does not show (worse than leaving one out), deleting a part the photo has, a "
+    "simplified pattern or print, a shifted hue, a washed-out color, a changed lightness, more shine or metal than the "
+    "photo.\n"
+    "- No effect: parts under about 2% of the object's size.")
 
 REWRITE_FOCUS = {
     "": "",
@@ -218,9 +239,6 @@ _RETURN_ONLY = "Return only the JavaScript module: no Markdown fences, no explan
 _EDIT_STEP = ("In this step you EDIT an existing module: reply in the format the user message asks for (a short list of "
               "differences, then SEARCH/REPLACE edit blocks against the current module), not with a new module.")
 GENERATE_CHAIN_PATCH = GENERATE_CHAIN.replace(_RETURN_ONLY, _EDIT_STEP, 1)
-_REWRITE_STEP = ("In this step you REWRITE an existing module: reply in the format the user message asks for (a short list of "
-                 "differences, then the complete improved module in exactly one ```javascript fenced code block).")
-assert GENERATE_CHAIN.count(_RETURN_ONLY) == 1
 assert GENERATE_CHAIN_PATCH != GENERATE_CHAIN
 
 
@@ -316,11 +334,6 @@ def rewrite_template(kind: str, keep_dark: bool) -> str:
 
 def patch_instructions(instructions: str) -> str:
     return instructions.replace(_RETURN_ONLY, _EDIT_STEP, 1)
-
-
-def rewrite_instructions(instructions: str) -> str:
-    """a full rewrite answers in its own reply format (differences list, then one fenced module), as the user message asks"""
-    return instructions.replace(_RETURN_ONLY, _REWRITE_STEP, 1)
 
 
 TR_SYSTEM = "You read the visible text on a product photo exactly. Reply with JSON only."
